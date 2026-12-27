@@ -35,13 +35,13 @@ export const journal = async (nav, wanted, entries) => {
     const cap = h('div', { class: 'cap' }, h('h2', {}, pick), song, h('div', { class: 'said' }, label, h('div', { class: 'body' }, words), more), bar);
     const open = yes => { if (!yes) cap.querySelector('.body').scrollTop = 0; cap.classList.toggle('open', yes); more.textContent = yes ? 'See less' : 'See more'; more.setAttribute('aria-expanded', String(!!yes)); };
     const rail = h('div', { class: 'rail' },
-      e.kind === 'video' && h('button', { 'data-short': 'Save', 'aria-label': 'Download video', onclick: x => download(e, x.currentTarget) }, icon('save', 24), h('span', {}, 'Save')),
+      e.kind === 'video' && h('button', { 'data-short': 'Save', 'aria-label': 'Save video', onclick: x => download(e, x.currentTarget) }, icon('save', 24), h('span', {}, 'Save')),
       e.kind === 'video' && nav.post?.({ id: e.id, date: e.date, videoId: e.videoId }),
       !nav.reading && h('button', { 'aria-label': e.text ? 'Edit Entry' : 'Write Entry', onclick: () => write(e, it) }, icon('pen', 24), h('span', {}, 'Edit')));
     const flash = h('i', { class: 'flash', 'aria-hidden': true }), chip = h('span', { class: 'fast', 'aria-hidden': true }, '2x'), hush = h('span', { class: 'hush' }, 'Tap for sound');
     const face = h('button', { class: 'face', 'aria-label': `Play or pause ${wide}` });
     it.page = h('div', { class: 'read' }, h('b', { class: 'tag' }, 'Journal Entry:'), h('p', {}));
-    Object.assign(it, { el: h('article', { class: 'rl is-' + e.kind, 'data-entry': e.id, 'data-day': e.date }, seen, face, flash, chip, hush, rail, cap), seen, bar, open });
+    Object.assign(it, { el: h('article', { 'aria-label': wide, class: 'rl is-' + e.kind, 'data-entry': e.id, 'data-day': e.date }, seen, face, flash, chip, hush, rail, cap), seen, bar, open });
     it.tell = () => {
       const alone = e.kind === 'text' && !e.photoId;
       words.textContent = e.text || (nav.reading ? '' : 'Nothing written for this day yet.');
@@ -149,7 +149,7 @@ export const journal = async (nav, wanted, entries) => {
     last = now; force = push; toward = way;
     if (fresh && !moving && push > 3 && slides[on + way]) { moving = true; clearTimeout(rest); rest = setTimeout(rested, 400); to(on + way); }
   }, { passive: false });
-  feed.addEventListener('keydown', e => {
+  el.addEventListener('keydown', e => {
     const way = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (!way || e.target.matches('input')) return;
     e.preventDefault(); to(on + way);
@@ -185,7 +185,7 @@ export const journal = async (nav, wanted, entries) => {
 // lets a player start by itself, with sound, once a tap has touched it.
 let muted = false;
 const POOL = Array.from({ length: 3 }, () => {
-  const v = h('video', { playsinline: true, preload: 'auto' }), u = { v, bar: playerBar(v, { duration: 0 }), it: null, going: false };
+  const v = h('video', { 'aria-label': 'Video', playsinline: true, preload: 'auto' }), u = { v, bar: playerBar(v, { duration: 0 }), it: null, going: false };
   for (const n of ['play', 'playing', 'pause']) v.addEventListener(n, () => { if (v.ended) return; u.going = !v.paused; if (!u.it) return; u.it.el.classList.toggle('playing', !v.paused); if (n === 'playing') u.it.el.classList.add('begun'); });
   // It starts over by itself: with the loop attribute, Safari's engine jumps to the start when the speed changes.
   v.addEventListener('ended', () => { if (!u.it || !u.going) return; v.currentTime = 0; v.play().catch(() => {}); });

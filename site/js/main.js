@@ -11,6 +11,8 @@ root.dataset.mine = MARK; root.dataset.emblem = emblemOf(data.emblem);
 root.style.setProperty('--h', hue); root.style.setProperty('--s', strength); root.style.setProperty('--tint', tint); root.style.setProperty('--photo', 'none,none');
 
 let leave = null, busy = false;
+// The page that held the keyboard's place is gone: the new one takes it, so Tab, the arrows and a screen reader go on from there.
+const settle = el => { if (!document.activeElement || document.activeElement === document.body) { el.tabIndex = -1; el.focus({ preventScroll: true }); } };
 const MOVES = {
   push: [[{ transform: 'translateX(100%)' }, { transform: 'none' }], [{ transform: 'none' }, { transform: 'translateX(-28%)' }]],
   pop: [[{ transform: 'translateX(-28%)' }, { transform: 'none' }], [{ transform: 'none' }, { transform: 'translateX(100%)' }]],
@@ -31,7 +33,7 @@ const show = async (screen, how) => {
   run.forEach(a => a.play());
   await run[0].finished.catch(() => {});
   old.forEach(o => o.remove()); run[0].cancel(); el.inert = false; busy = false;
-  el.arrived?.();
+  el.arrived?.(); settle(el);
 };
 const nav = { library: () => show(library, 'pop'), reading: true, remove: false };
 const album = (p, date) => journal(nav, date, p.videos.map(v => ({ ...v, kind: 'video' })));
@@ -57,6 +59,6 @@ const opening = async () => {
   view.replaceChildren(el);
   let under;
   await play(next.then(page => { under = page; under.inert = true; view.prepend(under); under.placed?.(); leave = under.leave || null; return under; }));
-  under.inert = false; under.arrived?.();
+  under.inert = false; under.arrived?.(); settle(under);
 };
 opening();
