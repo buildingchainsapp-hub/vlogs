@@ -61,6 +61,10 @@ def look():
         except Trouble as e: print(f'{name}: {e}'); bad = True; continue
         fresh = bool(got) and got['stamp'] != made.get(who)
         print(f'{name}: ' + ('new list' if fresh else 'nothing new' if got else 'no list yet')); new |= fresh
+    # A website that has gone missing is built again from the lists.
+    if ONLINE and not new:
+        try: fetch(ONLINE + 'data.json', 1_000_000, 'The website')
+        except Trouble as e: print(e); new = True
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as f: f.write(f"new={'yes' if new else 'no'}\n")
     if bad and not new: sys.exit(1)
