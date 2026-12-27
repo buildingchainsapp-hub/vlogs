@@ -1,0 +1,47 @@
+# Builds the website from the lists that Jake and Max each send with a tap. It looks for a new list every 15 minutes.
+# GitHub Pages gets the finished website directly, so videos never enter the history of this repository.
+name: Website
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push: { branches: [main], paths: [site/**, job/**, .github/workflows/website.yml] }
+concurrency: { group: website }
+permissions: { contents: read }
+env:
+  SHEET_JAKE: '${{ secrets.SHEET_JAKE }}'
+  SHEET_MAX: '${{ secrets.SHEET_MAX }}'
+  SITE_URL: 'https://buildingchainsapp-hub.github.io/vlogs/'
+jobs:
+  look:
+    if: github.event.repository.private != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { new: '${{ steps.look.outputs.new }}' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: look
+        run: python3 -I job/build.py look
+  build:
+    needs: look
+    if: needs.look.outputs.new == 'yes' || github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write, pages: write, id-token: write }
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: build
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python3 -I job/build.py build
+        env: { SITE_OUT: '${{ runner.temp }}/site' }
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: '${{ runner.temp }}/site', retention-days: 1 }
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - run: |
+          git config user.name 'Vlogs'; git config user.email 'vlogs@users.noreply.github.com'
+          git add last-refresh.json
+          git diff --cached --quiet || { git commit -qm 'Website refreshed' && git pull -q --rebase && git push -q; }
+      - if: steps.build.outputs.trouble == 'yes'
+        run: echo 'One album could not be brought up to date. The step above says why.'; exit 1
