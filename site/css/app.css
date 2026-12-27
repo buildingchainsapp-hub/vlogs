@@ -312,3 +312,4 @@ header{display:flex;align-items:center;gap:14px;height:calc(66px + var(--safe-to
 /* a Text Entry is written, and read in the journal, in the logo's hand */
 #phone .paper textarea.hand{font:400 2.05rem/1.32 var(--logo);letter-spacing:.01em}.hand::placeholder{color:var(--soft)}.is-text .said .words:not(.none){font:400 1.75rem/1.2 var(--logo)}.is-text .open .words:not(.none){font-size:1.95rem;line-height:1.25}
 .is-text .read p{font:400 2.05rem/1.28 var(--logo)}.is-text .read.short p{font-size:2.5rem;line-height:1.2}
+.about{margin-top:14px}.about a{color:inherit;text-underline-offset:4px;display:inline-block;padding:12px 0}

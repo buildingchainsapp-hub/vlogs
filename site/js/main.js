@@ -43,7 +43,7 @@ const library = () => {
   const corner = h('span', { class: 'flybutton', art: emblem('rest') });
   const albums = h('div', { class: 'albums' }, ...data.people.map(p => h('button', { class: 'album', onclick: () => show(() => album(p), 'push') }, h('i', { class: 'cover', art: bookCover(p.mark, { ...themeCover(data), ...p.cover }) }), h('b', {}, p.name), h('small', {}, many(p.videos.length, 'video')))));
   const newest = data.people.flatMap(p => p.videos.map(v => v.date)).sort().at(-1), up = newest ? 'Newest: ' + new Date(newest + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
-  const el = h('div', { class: 'screen library' }, h('header', {}, logo(() => {}), h('span', { class: 'gap' }), corner), albums, h('p', { class: 'quiet newest' }, up));
+  const el = h('div', { class: 'screen library' }, h('header', {}, logo(() => {}), h('span', { class: 'gap' }), corner), albums, h('p', { class: 'quiet newest' }, up), h('p', { class: 'quiet about' }, h('a', { href: 'about.html' }, 'Privacy, contact and takedowns')));
   el.arrive = delay => [...el.children].slice(1).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translate3d(0,14px,0)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: delay + i * 45, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
   return el;
 };
