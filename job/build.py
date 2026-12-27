@@ -114,4 +114,6 @@ def build():
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as f: f.write(f"trouble={'yes' if bad else 'no'}\n")
 
+# Without either link there is nothing to show. Stopping here keeps the website as it is.
+if not any(os.environ.get('SHEET_' + who.upper(), '').strip() for who, _, _ in PEOPLE): sys.exit('Neither list is connected. Add the secret SHEET_JAKE or SHEET_MAX.')
 {'look': look, 'build': build}[sys.argv[1]]()
